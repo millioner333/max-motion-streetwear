@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Shop structure
+- The shop is a MAX messenger mini app: MAX Bridge (`window.WebApp`) is loaded in `__root.tsx` and reached only through `src/lib/max.ts`, so the shop also works in a plain browser.
+- Cart math and the order message are pure functions in `src/lib/order.ts` (tested in `src/test/order.test.ts`); React state lives in `src/lib/cart.tsx`. Why: keeps money logic testable.
+- Animation uses the `motion` package (`motion/react`); shared motion pieces live in `src/components/shop/Motion.tsx`.
