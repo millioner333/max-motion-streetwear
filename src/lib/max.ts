@@ -28,7 +28,7 @@ declare global {
 }
 
 export const STORE_NAME = "Модник";
-export const STORE_MAX_LINK = "https://max.ru/join/3mZH38yvY1pGrYaWsMdhEVRf29wvmtK-oxHF4icBJSw";
+export const STORE_MAX_LINK = "https://max.ru/join/oIK2cuodqQvlpNShsgUW9qYy0QRcz1oqsS56bj0EQpY";
 
 export function getMax(): MaxWebApp | undefined {
   return typeof window === "undefined" ? undefined : window.WebApp;
