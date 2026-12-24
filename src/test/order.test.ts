@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { addLine, buildOrderText, cartCount, cartTotal, rub, setLineQty } from "@/lib/order";
+import { getProduct } from "@/lib/products";
 
 const lookup = (id: string) =>
   ({ hoodie: { name: "Худи", price: 7990 }, cap: { name: "Кепка", price: 2490 } })[id];
 
 describe("cart", () => {
+  it("prices Raw jeans at 11 rubles in the cart and order", () => {
+    const lines = [{ productId: "jeans-raw", size: "30", qty: 1 }];
+    expect(getProduct("jeans-raw")?.price).toBe(11);
+    expect(cartTotal(lines, getProduct)).toBe(11);
+    expect(buildOrderText(lines, getProduct, "Модник")).toContain("Итого: " + rub(11));
+  });
+
   it("sums price times quantity over all lines", () => {
     const lines = [
       { productId: "hoodie", size: "M", qty: 2 },

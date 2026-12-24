@@ -113,7 +113,7 @@ export const products: Product[] = [
     name: "Джинсы «Raw»",
     kind: "Джинсы багги",
     category: "bottoms",
-    price: 7490,
+    price: 11,
     image: jeans,
     description: "Широкие джинсы из плотного чёрного денима с высокой посадкой.",
     sizes: ["28", "30", "32", "34"],
