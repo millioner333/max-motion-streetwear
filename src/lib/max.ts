@@ -29,6 +29,7 @@ declare global {
 
 export const STORE_NAME = "Модник";
 export const STORE_MAX_LINK = "https://max.ru/join/oIK2cuodqQvlpNShsgUW9qYy0QRcz1oqsS56bj0EQpY";
+export const ORDER_MAX_LINK = "https://max.ru/u/f9LHodD0cOJPlP0mMg2zpntkUg8ntgyrWfuT-xixM5EH1nHo7xc64Wc45e8";
 
 export function getMax(): MaxWebApp | undefined {
   return typeof window === "undefined" ? undefined : window.WebApp;
@@ -68,26 +69,32 @@ export function useMaxBackButton(): void {
   }, [router]);
 }
 
-export type SendResult = "shared" | "cancelled" | "copied" | "failed";
+export type SendResult = "copied" | "manual";
+
+export function openOrderContact(): void {
+  const max = getMax();
+  try {
+    if (isInsideMax() && max?.openMaxLink) {
+      max.openMaxLink(ORDER_MAX_LINK);
+      return;
+    }
+  } catch {
+    // Older MAX clients can fall back to a regular link.
+  }
+  window.open(ORDER_MAX_LINK, "_blank", "noopener,noreferrer");
+}
 
 /**
- * Inside MAX: opens the MAX share sheet with the order text.
- * In a regular browser: copies the order so the customer can paste it in MAX.
+ * Opens the owner's contact, not the share sheet (which cannot fix a recipient).
+ * Copies the order for the buyer to paste and send; opening is not delivery.
  */
 export async function sendOrderToMax(text: string): Promise<SendResult> {
-  const max = getMax();
-  if (isInsideMax() && max?.shareMaxContent) {
-    try {
-      const { status } = await max.shareMaxContent({ text, link: STORE_MAX_LINK });
-      return status === "shared" ? "shared" : "cancelled";
-    } catch {
-      return "failed";
-    }
-  }
+  // Open synchronously while the buyer's click still allows a new tab.
+  openOrderContact();
   try {
     await navigator.clipboard.writeText(text);
     return "copied";
   } catch {
-    return "failed";
+    return "manual";
   }
 }

@@ -2,13 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Minus, Plus, Send, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { EASE, MaskLine } from "@/components/shop/Motion";
 import { useCart } from "@/lib/cart";
 import {
   haptic,
+  openOrderContact,
   sendOrderToMax,
-  STORE_MAX_LINK,
   STORE_NAME,
   useMaxBackButton,
   type SendResult,
@@ -45,21 +44,17 @@ function CartPage() {
   useMaxBackButton();
   const [result, setResult] = useState<SendResult | null>(null);
   const [sending, setSending] = useState(false);
+  const [orderText, setOrderText] = useState("");
 
   async function send() {
+    if (sending || !cart.ready || cart.lines.length === 0) return;
     setSending(true);
     const text = buildOrderText(cart.lines, getProduct, STORE_NAME);
+    setOrderText(text);
     const outcome = await sendOrderToMax(text);
     setSending(false);
-    if (outcome === "cancelled") return;
-    if (outcome === "failed") {
-      haptic("error");
-      toast.error("Не получилось подготовить заказ. Попробуйте ещё раз.");
-      return;
-    }
     haptic("success");
     setResult(outcome);
-    cart.clear();
   }
 
   if (result) {
@@ -75,24 +70,38 @@ function CartPage() {
             <Check className="h-12 w-12" strokeWidth={3} />
           </motion.div>
           <h1 className="mt-8 font-display text-3xl font-black uppercase sm:text-4xl">
-            {result === "shared" ? "Заказ отправлен" : "Заказ скопирован"}
+            Заказ подготовлен
           </h1>
           <p className="mt-4 text-muted-foreground">
-            {result === "shared"
-              ? "Мы увидим сообщение в MAX и свяжемся с вами, чтобы подтвердить заказ."
-              : "Текст заказа уже в буфере обмена. Откройте MAX и вставьте его в сообщение магазину."}
+            {result === "copied"
+              ? "Текст заказа скопирован. Вставьте его в чат указанного контакта в MAX и нажмите «Отправить»."
+              : "Не удалось скопировать автоматически. Выделите и скопируйте текст ниже, затем вставьте его в чат контакта в MAX и нажмите «Отправить»."}
+          </p>
+          <textarea
+            aria-label="Текст заказа"
+            readOnly
+            value={orderText}
+            onFocus={(event) => event.currentTarget.select()}
+            className="mt-6 min-h-40 w-full rounded-2xl border border-border bg-card p-4 text-left text-sm"
+          />
+          <p className="mt-3 text-xs text-muted-foreground">
+            Заказ ещё не отправлен. Корзина сохранена до отправки сообщения в MAX.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            {result === "copied" ? (
-              <a
-                href={STORE_MAX_LINK}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                type="button"
+                onClick={openOrderContact}
                 className="rounded-full bg-primary px-6 py-3 text-sm font-bold uppercase text-primary-foreground"
               >
-                Открыть MAX
-              </a>
-            ) : null}
+                Открыть контакт в MAX
+              </button>
+            <button
+              type="button"
+              onClick={() => setResult(null)}
+              className="rounded-full border border-border px-6 py-3 text-sm font-bold uppercase"
+            >
+              Вернуться в корзину
+            </button>
             <Link
               to="/catalog"
               className="rounded-full border border-border px-6 py-3 text-sm font-bold uppercase transition-colors hover:border-primary hover:text-primary"
@@ -227,7 +236,7 @@ function CartPage() {
               <Send className="h-4 w-4" /> Отправить заказ в MAX
             </motion.button>
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Заказ уйдёт сообщением в MAX. Оплату и доставку согласуем в переписке.
+              Откроется контакт магазина в MAX, а текст заказа скопируется. Вставьте его в чат и отправьте. Оплату и доставку согласуем в переписке.
             </p>
           </aside>
         </div>
